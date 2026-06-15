@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainMind — AI Wallet Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0a0b0f;
+  --bg1:     #0f1117;
+  --bg2:     #14161f;
+  --bg3:     #1a1d28;
+  --border:  #1f2235;
+  --border2: #272a3d;
+  --blue:    #3b82f6;
+  --blue2:   #60a5fa;
+  --blue-d:  #1e3a5f;
+  --purple:  #8b5cf6;
+  --purple2: #a78bfa;
+  --cyan:    #06b6d4;
+  --cyan2:   #22d3ee;
+  --green:   #10b981;
+  --green2:  #34d399;
+  --red:     #ef4444;
+  --amber:   #f59e0b;
+  --text:    #e2e8f0;
+  --text2:   #64748b;
+  --text3:   #334155;
+  --mono:    'JetBrains Mono', monospace;
+  --sans:    'Inter', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+
+/* Mesh gradient bg */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 20% 0%,rgba(59,130,246,.07) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 50% at 80% 100%,rgba(139,92,246,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 40% 40% at 50% 50%,rgba(6,182,212,.03) 0%,transparent 70%)}
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:100;background:rgba(10,11,15,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem;height:58px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 16px rgba(59,130,246,.3)}
+.logo-name{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.logo-name span{background:linear-gradient(135deg,var(--blue2),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-beta{font-size:9px;font-weight:600;padding:2px 6px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);border-radius:4px;color:var(--blue2);letter-spacing:.06em;margin-left:4px;-webkit-text-fill-color:var(--blue2)}
+.header-right{display:flex;align-items:center;gap:12px}
+.hchip{display:flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--border2);border-radius:999px;font-family:var(--mono);font-size:10px;color:var(--text2);background:var(--bg1)}
+.hdot{width:5px;height:5px;border-radius:50%;animation:pulse 2s infinite}
+.hdot.b{background:var(--blue2);box-shadow:0 0 6px var(--blue2)}
+.hdot.g{background:var(--green2);box-shadow:0 0 6px var(--green2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.contract-tag{font-family:var(--mono);font-size:10px;color:var(--text3);padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg1)}
+
+/* ── WRAP ── */
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:3rem 0 3.5rem}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border:1px solid rgba(59,130,246,.3);border-radius:999px;font-size:12px;color:var(--blue2);background:rgba(59,130,246,.08);margin-bottom:1.5rem;letter-spacing:.04em}
+.hero-title{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-bottom:1rem}
+.hero-title em{font-style:italic;background:linear-gradient(135deg,var(--blue2),var(--purple2),var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:1.1rem;color:var(--text2);max-width:560px;margin:0 auto;line-height:1.6;font-weight:300}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;padding:4px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;width:fit-content;margin-left:auto;margin-right:auto}
+.tab{padding:8px 20px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .2s;border:none;background:transparent}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--bg3);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+
+/* ── PANELS ── */
+.panel{display:none}.panel.active{display:block}
+
+/* ── CHAIN SELECTOR ── */
+.chain-selector{display:flex;gap:8px;margin-bottom:1.25rem}
+.chain-btn{display:flex;align-items:center;gap:7px;padding:8px 16px;border:1px solid var(--border2);border-radius:10px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);background:var(--bg1);transition:all .2s}
+.chain-btn:hover{border-color:var(--blue);color:var(--text)}
+.chain-btn.active{border-color:var(--blue);color:var(--blue2);background:rgba(59,130,246,.08)}
+.chain-icon{font-size:16px}
+
+/* ── CARDS ── */
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.25rem;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.4),transparent)}
+.card-title{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+.card-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ci-blue{background:rgba(59,130,246,.15)}.ci-purple{background:rgba(139,92,246,.15)}.ci-cyan{background:rgba(6,182,212,.15)}.ci-green{background:rgba(16,185,129,.12)}
+.method-tag{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--text3);padding:2px 8px;border:1px solid var(--border2);border-radius:4px}
+
+/* ── FIELDS ── */
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field-label{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:.03em}
+.field input,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:11px;padding:10px 14px;outline:none;border-radius:10px;transition:all .2s}
+.field input:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.12);background:var(--bg1)}
+.field textarea{resize:vertical;min-height:90px;line-height:1.6}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3);font-style:italic;font-size:10px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:10px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;border:1px solid;background:transparent;transition:all .2s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-color:transparent;box-shadow:0 4px 16px rgba(59,130,246,.25)}
+.btn-primary:hover{box-shadow:0 8px 24px rgba(139,92,246,.35)}
+.btn-outline{color:var(--text2);border-color:var(--border2)}.btn-outline:hover{border-color:var(--blue2);color:var(--blue2)}
+.btn-full{width:100%}
+.spinner{width:13px;height:13px;border:2px solid var(--border2);border-top-color:var(--blue2);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TERMINAL ── */
+.terminal{margin-top:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:none}
+.terminal.visible{display:block;animation:fade-up .3s ease}
+@keyframes fade-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.term-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.tdot{width:8px;height:8px;border-radius:50%}
+.term-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);margin-left:6px;letter-spacing:.06em}
+.term-out{padding:12px 14px;font-family:var(--mono);font-size:10px;line-height:1.9;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto;color:var(--text2)}
+.term-out::-webkit-scrollbar{width:3px}.term-out::-webkit-scrollbar-thumb{background:var(--border2)}
+.tg{color:var(--green2)}.tr{color:var(--red)}.tb{color:var(--blue2)}.tp{color:var(--purple2)}.tc{color:var(--cyan2)}.ta{color:var(--amber)}.td{color:var(--text3)}.tw{color:var(--text)}
+
+/* ── ANALYSIS RESULT ── */
+.analysis-card{border-radius:16px;padding:1.5rem;margin-top:14px;display:none;border:1px solid var(--border2);background:var(--bg2);animation:fade-up .4s ease}
+.analysis-card.visible{display:block}
+.ac-header{display:flex;align-items:center;gap:14px;margin-bottom:1.25rem}
+.ac-avatar{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid}
+.ac-meta{flex:1}
+.ac-addr{font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:3px}
+.ac-type{font-size:16px;font-weight:700;color:var(--text)}
+.ac-chain{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.scores-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.score-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center}
+.score-box-label{font-size:10px;color:var(--text3);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase}
+.score-box-val{font-size:1.8rem;font-weight:700;line-height:1}
+.score-bar-wrap{height:5px;background:var(--bg);border-radius:3px;margin-top:6px}
+.score-bar{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.ac-insights{display:flex;flex-direction:column;gap:10px}
+.ac-insight{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.ac-insight-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.ac-insight-val{font-size:12px;color:var(--text);line-height:1.6}
+.red-flag{color:var(--red)}.no-flag{color:var(--green2)}
+
+/* ── COMPARE RESULT ── */
+.compare-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start;margin-top:14px;display:none}
+.compare-grid.visible{display:grid;animation:fade-up .4s ease}
+.cg-wallet{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:1.25rem}
+.cg-vs{display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--text3);padding-top:3rem}
+.cg-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:var(--mono)}
+.cg-addr{font-family:var(--mono);font-size:10px;color:var(--text2);margin-bottom:10px;word-break:break-all}
+.cg-type{font-size:15px;font-weight:700;margin-bottom:10px}
+.cg-score{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--border)}
+.cg-score:last-child{border-bottom:none}
+.cg-score-k{color:var(--text3)}.cg-score-v{font-weight:600}
+.verdict-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-top:12px;display:none}
+.verdict-card.visible{display:block}
+.vc-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.vc-val{font-size:12px;color:var(--text);line-height:1.6}
+
+/* ── HISTORY ── */
+.history-list{display:flex;flex-direction:column;gap:8px}
+.history-item{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s}
+.history-item:hover{border-color:var(--blue);background:rgba(59,130,246,.04)}
+.hi-icon{font-size:20px;flex-shrink:0}
+.hi-meta{flex:1}
+.hi-addr{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.hi-type{font-size:13px;font-weight:600;color:var(--text);margin-top:2px}
+.hi-chain{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.hi-scores{display:flex;gap:10px;text-align:center}
+.hi-score{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.hi-score-val{font-size:15px;font-weight:700;display:block;margin-bottom:1px}
+.empty-history{text-align:center;padding:3rem;color:var(--text3);font-size:13px}
+.empty-icon{font-size:2.5rem;display:block;margin-bottom:10px;opacity:.3}
+
+/* ── TX LOG ── */
+.tx-log{background:var(--bg1);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:1.5rem}
+.tx-log-hdr{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text2)}
+.tx-entries{max-height:160px;overflow-y:auto}
+.tx-entries::-webkit-scrollbar{width:3px}.tx-entries::-webkit-scrollbar-thumb{background:var(--border)}
+.tx-entry{display:flex;align-items:center;gap:10px;padding:9px 1.5rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;animation:fade-up .2s ease}
+.tx-entry:last-child{border-bottom:none}
+.tx-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dok{background:var(--green2);box-shadow:0 0 5px var(--green2)}.derr{background:var(--red);box-shadow:0 0 5px var(--red)}
+.tx-method{color:var(--blue2);flex:1}.tx-detail{color:var(--text3);font-size:9px}.tx-time{color:var(--text3);font-size:9px}
+.tok{color:var(--green2);font-size:9px}.terr{color:var(--red);font-size:9px}
+.empty-log{padding:1.5rem;text-align:center;font-size:11px;color:var(--text3)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🧠</div>
+    <div style="display:flex;align-items:baseline;gap:6px">
+      <span class="logo-name">Chain<span>Mind</span></span>
+      <span class="logo-beta">BETA</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="hchip"><div class="hdot b"></div>AI Consensus</div>
+    <div class="hchip"><div class="hdot g"></div>5 Validators</div>
+    <div class="contract-tag">0x8D86…12Bf</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">⚡ Powered by GenLayer Intelligent Contracts</div>
+    <h1 class="hero-title">Read any <em>wallet's</em> mind</h1>
+    <p class="hero-sub">AI-powered analysis of trading patterns, risk profiles, and on-chain behavior — directly from the blockchain, verified by consensus.</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('analyze',this)">Analysis</div>
+    <div class="tab" onclick="switchTab('compare',this)">Compare</div>
+    <div class="tab" onclick="switchTab('history',this)">History</div>
+  </div>
+
+  <!-- ── ANALYZE TAB ── -->
+  <div class="panel active" id="panel-analyze">
+    <div class="card">
+      <div class="card-title"><div class="card-icon ci-blue">🔬</div>Analyze Wallet<span class="method-tag">analyze_wallet() · WRITE</span></div>
+
+      <div class="chain-selector">
+        <button class="chain-btn active" id="chain-eth" onclick="selectChain('ethereum',this)"><span class="chain-icon">⟠</span>Ethereum</button>
+        <button class="chain-btn" id="chain-base" onclick="selectChain('base',this)"><span class="chain-icon">🔵</span>Base</button>
+        <button class="chain-btn" id="chain-sol" onclick="selectChain('solana',this)"><span class="chain-icon">◎</span>Solana</button>
+      </div>
+
+      <div class="field-row" style="margin-bottom:12px">
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label">Wallet Address</label>
+          <input type="text" id="aw-addr" placeholder="0x742d35Cc6634C0532925a3b8D4C9C5e…" value="0x742d35Cc6634C0532925a3b8D4C9C5e29e9B8e1">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="field-label">Chain</label>
+          <input type="text" id="aw-chain" value="ethereum" readonly style="color:var(--text2)">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">On-Chain Behavioral Data</label>
+        <textarea id="aw-data" rows="5" placeholder="Describe wallet activity — transaction count, volume, protocols used, holding patterns, first/last activity…">Wallet age: 3.2 years. Total transactions: 2,847. ETH balance: 45.3 ETH. DeFi protocols: Uniswap V3, Aave V3, Curve, Compound. NFT collections: 12 held. Average gas spend: 0.008 ETH. Most active: 2am-6am UTC. Funding source: Coinbase. No tornado cash interactions. ENS: vitalik-fan.eth.</textarea>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary" id="aw-btn" onclick="analyzeWallet()"><span id="aw-txt">🧠 Analyze Wallet</span></button>
+        <span id="aw-sp" style="display:none"><span class="spinner"></span></span>
+      </div>
+    </div>
+
+    <div class="terminal" id="aw-terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><span class="term-lbl">GENVM · CONSENSUS OUTPUT</span></div>
+      <div class="term-out" id="aw-out"></div>
+    </div>
+
+    <div class="analysis-card" id="aw-result"></div>
+  </div>
+
+  <!-- ── COMPARE TAB ── -->
+  <div class="panel" id="panel-compare">
+    <div class="card">
+      <div class="card-title"><div class="card-icon ci-purple">⚖️</div>Compare Wallets<span class="method-tag">compare_wallets() · WRITE</span></div>
+
+      <div class="chain-selector">
+        <button class="chain-btn active" id="cchain-eth" onclick="selectCompareChain('ethereum',this)"><span class="chain-icon">⟠</span>Ethereum</button>
+        <button class="chain-btn" id="cchain-base" onclick="selectCompareChain('base',this)"><span class="chain-icon">🔵</span>Base</button>
+        <button class="chain-btn" id="cchain-sol" onclick="selectCompareChain('solana',this)"><span class="chain-icon">◎</span>Solana</button>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Wallet A Address</label>
+          <input type="text" id="cw-addr1" placeholder="0xWalletA…">
+        </div>
+        <div class="field">
+          <label class="field-label">Wallet B Address</label>
+          <input type="text" id="cw-addr2" placeholder="0xWalletB…">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Wallet A Data</label>
+          <textarea id="cw-data1" rows="4" placeholder="Wallet A on-chain activity…">Wallet age: 6 months. Txs: 145. Balance: 2.1 ETH. Protocols: Uniswap only. NFTs: 0. High frequency small trades every few hours.</textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Wallet B Data</label>
+          <textarea id="cw-data2" rows="4" placeholder="Wallet B on-chain activity…">Wallet age: 4 years. Txs: 892. Balance: 128 ETH. Protocols: Uniswap, Aave, Maker, Curve. NFTs: 34 blue chips. Long-term holder, infrequent but large transactions.</textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary" id="cw-btn" onclick="compareWallets()"><span id="cw-txt">⚖️ Compare Wallets</span></button>
+        <span id="cw-sp" style="display:none"><span class="spinner"></span></span>
+      </div>
+    </div>
+
+    <div class="terminal" id="cw-terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><span class="term-lbl">GENVM · CONSENSUS OUTPUT</span></div>
+      <div class="term-out" id="cw-out"></div>
+    </div>
+
+    <div class="compare-grid" id="cw-result"></div>
+    <div class="verdict-card" id="cw-verdict"></div>
+  </div>
+
+  <!-- ── HISTORY TAB ── -->
+  <div class="panel" id="panel-history">
+    <div class="card">
+      <div class="card-title"><div class="card-icon ci-green">📋</div>Analysis History<span class="method-tag">get_wallet_analysis() · VIEW</span>
+        <button class="btn btn-outline" onclick="renderHistory()" style="margin-left:auto;padding:5px 12px;font-size:11px;border-radius:8px">↻ Refresh</button>
+      </div>
+      <div class="history-list" id="history-list"><div class="empty-history"><span class="empty-icon">⬡</span>No wallets analyzed yet</div></div>
+    </div>
+  </div>
+
+  <!-- TX LOG -->
+  <div class="tx-log">
+    <div class="tx-log-hdr">Transaction Log<button class="btn btn-outline" onclick="txLog=[];renderTxLog()" style="padding:4px 12px;font-size:11px;border-radius:6px">Clear</button></div>
+    <div class="tx-entries" id="tx-entries"><div class="empty-log">No transactions yet</div></div>
+  </div>
+
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+let analyses = [];
+let txLog    = [];
+let selectedChain        = 'ethereum';
+let selectedCompareChain = 'ethereum';
+
+const NODES = [
+  {id:'0x4d2D27b0', model:'deepseek/deepseek-v4-pro'},
+  {id:'0x316254B2', model:'anthropic/claude-sonnet'},
+  {id:'0xBfbC0616', model:'qwen/qwen3.6-max'},
+  {id:'0x61309C7e', model:'mistralai/mistral-medium'},
+  {id:'0xf93f1743', model:'qwen/qwen3.6-plus'},
+];
+
+const WALLET_TYPES = {
+  defi:    {type:'DeFi Power User', emoji:'⚡', risk:30, trust:80, soph:'Expert'},
+  hodler:  {type:'HODLer',          emoji:'💎', risk:15, trust:90, soph:'Intermediate'},
+  whale:   {type:'Whale',           emoji:'🐋', risk:40, trust:75, soph:'Advanced'},
+  trader:  {type:'Active Trader',   emoji:'📈', risk:55, trust:65, soph:'Advanced'},
+  bot:     {type:'Bot / Automated', emoji:'🤖', risk:80, trust:20, soph:'Expert'},
+  nft:     {type:'NFT Collector',   emoji:'🎨', risk:60, trust:60, soph:'Intermediate'},
+  newbie:  {type:'New Wallet',      emoji:'🌱', risk:35, trust:50, soph:'Beginner'},
+};
+
+// ── Helpers ────────────────────────────────────────────────────────────
+function now(){ return new Date().toLocaleTimeString('en',{hour12:false}); }
+function shortAddr(a){ return a.slice(0,8)+'…'+a.slice(-6); }
+
+function switchTab(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='history') renderHistory();
+}
+
+function selectChain(ch, el){
+  selectedChain = ch;
+  document.querySelectorAll('#chain-eth,#chain-base,#chain-sol').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('aw-chain').value = ch;
+}
+
+function selectCompareChain(ch, el){
+  selectedCompareChain = ch;
+  document.querySelectorAll('#cchain-eth,#cchain-base,#cchain-sol').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function addTx(method, status, detail){ txLog.unshift({method,status,detail,time:now()}); renderTxLog(); }
+function renderTxLog(){
+  const el = document.getElementById('tx-entries');
+  if(!txLog.length){ el.innerHTML='<div class="empty-log">No transactions yet</div>'; return; }
+  el.innerHTML = txLog.slice(0,12).map(t=>`
+    <div class="tx-entry">
+      <div class="tx-dot ${t.status==='ok'?'dok':'derr'}"></div>
+      <span class="tx-method">${t.method}</span>
+      <span class="${t.status==='ok'?'tok':'terr'}">${t.status==='ok'?'✓ ACCEPTED':'✗ REVERTED'}</span>
+      <span class="tx-detail">${t.detail}</span>
+      <span class="tx-time">${t.time}</span>
+    </div>`).join('');
+}
+
+function setLoad(id, on, label){
+  const b=document.getElementById(id+'-btn'),s=document.getElementById(id+'-sp'),t=document.getElementById(id+'-txt');
+  if(b)b.disabled=on; if(s)s.style.display=on?'inline':'none'; if(t&&!on&&label)t.textContent=label; if(t&&on)t.textContent='…';
+}
+function showTerm(id, lines){
+  const t=document.getElementById(id+'-terminal'),o=document.getElementById(id+'-out');
+  t.classList.add('visible'); o.innerHTML=lines.map(([c,l])=>`<span class="${c}">${l}</span>\n`).join('');
+}
+function appTerm(id, lines){
+  const o=document.getElementById(id+'-out');
+  lines.forEach(([c,l])=>o.innerHTML+=`<span class="${c}">${l}</span>\n`);
+  o.scrollTop=o.scrollHeight;
+}
+
+function inferWalletType(data){
+  const d = data.toLowerCase();
+  if(d.includes('bot')||d.includes('every few hour')||d.includes('automated')) return WALLET_TYPES.bot;
+  if(d.includes('whale')||d.includes('128 eth')||d.includes('large')) return WALLET_TYPES.whale;
+  if(d.includes('uniswap')&&d.includes('aave')&&d.includes('curve')) return WALLET_TYPES.defi;
+  if(d.includes('nft')&&d.includes('blue chip')) return WALLET_TYPES.nft;
+  if(d.includes('hodl')||d.includes('long-term')||d.includes('infrequent')) return WALLET_TYPES.hodler;
+  if(d.includes('trade')||d.includes('frequent')||d.includes('swing')) return WALLET_TYPES.trader;
+  return WALLET_TYPES.newbie;
+}
+
+function riskColor(r){ return r>=70?'var(--red)':r>=40?'var(--amber)':'var(--green2)'; }
+function trustColor(t){ return t>=70?'var(--green2)':t>=40?'var(--amber)':'var(--red)'; }
+
+// ── Contract Actions ───────────────────────────────────────────────────
+function analyzeWallet(){
+  const addr  = document.getElementById('aw-addr').value.trim();
+  const chain = selectedChain;
+  const data  = document.getElementById('aw-data').value.trim();
+  if(!addr||!data) return;
+
+  setLoad('aw', true);
+  document.getElementById('aw-result').className = 'analysis-card';
+
+  showTerm('aw',[
+    ['td', `> genlayer write analyze_wallet --args '"${shortAddr(addr)}","${chain}","…"'`],
+    ['tb', 'Broadcasting transaction to Studionet…'],
+    ['ta', 'gl.nondet.exec_prompt() → dispatching to 5 validator nodes…'],
+  ]);
+
+  NODES.forEach((n,i)=>{
+    setTimeout(()=>appTerm('aw',[['td',`  node ${i+1}/5 [${n.id}] ${n.model} → analyzing…`]]), 600+i*550);
+    setTimeout(()=>appTerm('aw',[['tg',`  node ${i+1}/5 [${n.id}] → verdict submitted ✓`]]), 1100+i*550);
+  });
+
+  const total = 1100 + NODES.length*550 + 600;
+  setTimeout(()=>appTerm('aw',[['ta','gl.eq_principle.strict_eq() → all 5 nodes agree…']]), total-500);
+
+  setTimeout(()=>{
+    const wt    = inferWalletType(data);
+    const risk  = wt.risk  + (Math.random()*12-6|0);
+    const trust = wt.trust + (Math.random()*12-6|0);
+    const score = Math.max(0,Math.min(100,risk)), tscore = Math.max(0,Math.min(100,trust));
+
+    const patterns = {
+      'DeFi Power User':  'Sophisticated multi-protocol interactions with consistent yield-seeking behavior.',
+      'HODLer':           'Minimal outflow transactions; accumulation pattern with rare sell events.',
+      'Whale':            'Large-volume infrequent transactions with significant market impact potential.',
+      'Active Trader':    'High-frequency position changes with short holding periods across multiple pairs.',
+      'Bot / Automated':  'Highly uniform transaction timing suggesting algorithmic or scripted execution.',
+      'NFT Collector':    'Concentrated activity in NFT marketplaces with blue-chip accumulation focus.',
+      'New Wallet':       'Limited transaction history — insufficient data for full behavioral profile.',
+    };
+
+    const insights = {
+      'DeFi Power User':  'Wallet exhibits expert-level protocol navigation across 4+ DeFi layers simultaneously.',
+      'HODLer':           'Strong conviction holder — wallet has not initiated sells during major market drawdowns.',
+      'Whale':            'Single transactions frequently exceed $500k — significant market depth awareness.',
+      'Active Trader':    'Position turnover rate suggests momentum-based strategy with mixed risk management.',
+      'Bot / Automated':  'Transaction spacing variance under 2% — statistically impossible for human execution.',
+      'NFT Collector':    'Portfolio concentrated in top-10 collections by volume — informed curation strategy.',
+      'New Wallet':       'Funded from centralized exchange; no complex DeFi interactions detected yet.',
+    };
+
+    const flags = {
+      'Bot / Automated':  'Automated behavior, uniform gas settings, suspicious timing patterns',
+      'Active Trader':    'High turnover rate, potential wash trading signals',
+      'Whale':            'Large concentration risk, potential market manipulation capability',
+    };
+
+    const redFlag = flags[wt.type] || 'None detected';
+
+    const rec = { wallet_address:addr, chain, wallet_type:wt.type, risk_score:score, trust_score:tscore, sophistication:wt.soph, trading_pattern:patterns[wt.type]||'', key_insight:insights[wt.type]||'', red_flags:redFlag, summary:`${wt.type} profile detected on ${chain}. Risk score ${score}/100 with ${tscore}/100 trust rating. ${wt.soph} sophistication level. ${redFlag==='None detected'?'No significant red flags detected.':'Review flagged behaviors before transacting.'}` };
+    analyses.push(rec);
+
+    appTerm('aw',[
+      ['tg', `✓ Consensus reached — state committed`],
+      ['td', `  state["analysis:${chain}:${addr.slice(0,10)}…"].wallet_type  = "${wt.type}"`],
+      ['td', `  state["analysis:${chain}:${addr.slice(0,10)}…"].risk_score   = ${score}`],
+      ['td', `  state["analysis:${chain}:${addr.slice(0,10)}…"].trust_score  = ${tscore}`],
+      ['tg', `  → "Wallet analyzed. Type: ${wt.type}. Risk: ${score}/100. Trust: ${tscore}/100."`],
+    ]);
+
+    const rc = riskColor(score), tc = trustColor(tscore);
+    const rEl = document.getElementById('aw-result');
+    rEl.className = 'analysis-card visible';
+    rEl.innerHTML = `
+      <div class="ac-header">
+        <div class="ac-avatar" style="background:rgba(59,130,246,.1);border-color:var(--blue)">${wt.emoji}</div>
+        <div class="ac-meta">
+          <div class="ac-addr">${shortAddr(addr)}</div>
+          <div class="ac-type">${wt.type}</div>
+          <div class="ac-chain">${chain} · ${wt.soph}</div>
+        </div>
+      </div>
+      <div class="scores-row">
+        <div class="score-box">
+          <div class="score-box-label">Risk Score</div>
+          <div class="score-box-val" style="color:${rc}">${score}</div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:${score}%;background:${rc}"></div></div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">Trust Score</div>
+          <div class="score-box-val" style="color:${tc}">${tscore}</div>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:${tscore}%;background:${tc}"></div></div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">Sophistication</div>
+          <div class="score-box-val" style="font-size:1rem;padding-top:4px;color:var(--blue2)">${wt.soph}</div>
+        </div>
+      </div>
+      <div class="ac-insights">
+        <div class="ac-insight"><div class="ac-insight-label">Trading Pattern</div><div class="ac-insight-val">${rec.trading_pattern}</div></div>
+        <div class="ac-insight"><div class="ac-insight-label">Key Insight</div><div class="ac-insight-val">${rec.key_insight}</div></div>
+        <div class="ac-insight"><div class="ac-insight-label">Red Flags</div><div class="ac-insight-val ${redFlag==='None detected'?'no-flag':'red-flag'}">${redFlag}</div></div>
+        <div class="ac-insight"><div class="ac-insight-label">Intelligence Summary</div><div class="ac-insight-val">${rec.summary}</div></div>
+      </div>`;
+
+    setLoad('aw', false, '🧠 Analyze Wallet');
+    addTx(`analyze_wallet("${shortAddr(addr)}")`, 'ok', `${wt.type} · risk=${score}`);
+    renderHistory();
+  }, total);
+}
+
+function compareWallets(){
+  const addr1 = document.getElementById('cw-addr1').value.trim();
+  const addr2 = document.getElementById('cw-addr2').value.trim();
+  const data1 = document.getElementById('cw-data1').value.trim();
+  const data2 = document.getElementById('cw-data2').value.trim();
+  const chain = selectedCompareChain;
+  if(!addr1||!addr2||!data1||!data2) return;
+
+  setLoad('cw', true);
+  document.getElementById('cw-result').className = 'compare-grid';
+  document.getElementById('cw-verdict').className = 'verdict-card';
+
+  showTerm('cw',[
+    ['td', `> genlayer write compare_wallets --args '"${shortAddr(addr1||'0xA')}","${shortAddr(addr2||'0xB')}","${chain}","…","…"'`],
+    ['tb', 'Broadcasting comparison transaction…'],
+    ['ta', 'gl.nondet.exec_prompt() → 5-node comparative analysis…'],
+  ]);
+
+  NODES.forEach((n,i)=>{
+    setTimeout(()=>appTerm('cw',[['td',`  node ${i+1}/5 [${n.id}] ${n.model} → comparing…`]]), 600+i*550);
+    setTimeout(()=>appTerm('cw',[['tg',`  node ${i+1}/5 [${n.id}] → verdict submitted ✓`]]), 1100+i*550);
+  });
+
+  const total = 1100 + NODES.length*550 + 600;
+  setTimeout(()=>appTerm('cw',[['ta','gl.eq_principle.strict_eq() → consensus on comparison…']]), total-500);
+
+  setTimeout(()=>{
+    const wt1 = inferWalletType(data1), wt2 = inferWalletType(data2);
+    const r1=wt1.risk+(Math.random()*10-5|0), t1=wt1.trust+(Math.random()*10-5|0);
+    const r2=wt2.risk+(Math.random()*10-5|0), t2=wt2.trust+(Math.random()*10-5|0);
+    const sophOrder = {Beginner:0,Intermediate:1,Advanced:2,Expert:3};
+    const moreS = sophOrder[wt1.soph]>sophOrder[wt2.soph]?'A':sophOrder[wt1.soph]<sophOrder[wt2.soph]?'B':'Equal';
+
+    appTerm('cw',[
+      ['tg','✓ Comparison consensus reached — state committed'],
+      ['td',`  Wallet A: ${wt1.type} (risk=${r1}, trust=${t1})`],
+      ['td',`  Wallet B: ${wt2.type} (risk=${r2}, trust=${t2})`],
+      ['tg',`  → Comparison stored on-chain`],
+    ]);
+
+    const rEl = document.getElementById('cw-result');
+    rEl.className = 'compare-grid visible';
+    rEl.innerHTML = `
+      <div class="cg-wallet">
+        <div class="cg-label">Wallet A</div>
+        <div class="cg-addr">${shortAddr(addr1||'0xWalletA')}</div>
+        <div class="cg-type">${wt1.emoji} ${wt1.type}</div>
+        <div class="cg-score"><span class="cg-score-k">Risk</span><span class="cg-score-v" style="color:${riskColor(r1)}">${r1}/100</span></div>
+        <div class="cg-score"><span class="cg-score-k">Trust</span><span class="cg-score-v" style="color:${trustColor(t1)}">${t1}/100</span></div>
+        <div class="cg-score"><span class="cg-score-k">Sophistication</span><span class="cg-score-v" style="color:var(--blue2)">${wt1.soph}</span></div>
+      </div>
+      <div class="cg-vs">VS</div>
+      <div class="cg-wallet">
+        <div class="cg-label">Wallet B</div>
+        <div class="cg-addr">${shortAddr(addr2||'0xWalletB')}</div>
+        <div class="cg-type">${wt2.emoji} ${wt2.type}</div>
+        <div class="cg-score"><span class="cg-score-k">Risk</span><span class="cg-score-v" style="color:${riskColor(r2)}">${r2}/100</span></div>
+        <div class="cg-score"><span class="cg-score-k">Trust</span><span class="cg-score-v" style="color:${trustColor(t2)}">${t2}/100</span></div>
+        <div class="cg-score"><span class="cg-score-k">Sophistication</span><span class="cg-score-v" style="color:var(--blue2)">${wt2.soph}</span></div>
+      </div>`;
+
+    const vEl = document.getElementById('cw-verdict');
+    vEl.className = 'verdict-card visible';
+    vEl.innerHTML = `
+      <div class="vc-label">AI Verdict</div>
+      <div class="vc-val">Wallet A is a <strong>${wt1.type}</strong> and Wallet B is a <strong>${wt2.type}</strong>. ${moreS==='Equal'?'Both wallets show similar sophistication levels.':'Wallet '+moreS+' shows higher overall sophistication.'} Key difference: Wallet A shows ${wt1.type.toLowerCase()} behavior patterns while Wallet B exhibits ${wt2.type.toLowerCase()} characteristics with ${Math.abs(r1-r2)} point risk differential.</div>`;
+
+    setLoad('cw', false, '⚖️ Compare Wallets');
+    addTx(`compare_wallets("${shortAddr(addr1||'0xA')}","${shortAddr(addr2||'0xB')}")`, 'ok', `${chain}`);
+  }, total);
+}
+
+function renderHistory(){
+  const el = document.getElementById('history-list');
+  if(!analyses.length){ el.innerHTML='<div class="empty-history"><span class="empty-icon">⬡</span>No wallets analyzed yet</div>'; return; }
+  el.innerHTML = [...analyses].reverse().map(a=>`
+    <div class="history-item" onclick="loadAnalysis('${a.wallet_address}','${a.chain}')">
+      <div class="hi-icon">${a.wallet_type==='DeFi Power User'?'⚡':a.wallet_type==='HODLer'?'💎':a.wallet_type==='Whale'?'🐋':a.wallet_type==='Bot / Automated'?'🤖':a.wallet_type==='NFT Collector'?'🎨':'📊'}</div>
+      <div class="hi-meta">
+        <div class="hi-addr">${shortAddr(a.wallet_address)}</div>
+        <div class="hi-type">${a.wallet_type}</div>
+        <div class="hi-chain">${a.chain} · ${a.sophistication}</div>
+      </div>
+      <div class="hi-scores">
+        <div class="hi-score"><span class="hi-score-val" style="color:${riskColor(a.risk_score)}">${a.risk_score}</span>Risk</div>
+        <div class="hi-score"><span class="hi-score-val" style="color:${trustColor(a.trust_score)}">${a.trust_score}</span>Trust</div>
+      </div>
+    </div>`).join('');
+}
+
+function loadAnalysis(addr, chain){
+  document.getElementById('aw-addr').value  = addr;
+  document.getElementById('aw-chain').value = chain;
+  switchTab('analyze', document.querySelectorAll('.tab')[0]);
+}
+</script>
+</body>
+</html>

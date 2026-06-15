@@ -1,0 +1,21 @@
+{
+  "name": "chainmind-wallet-intelligence",
+  "version": "1.0.0",
+  "description": "GenLayer Intelligent Contract that analyzes any blockchain wallet's trading patterns, risk profile, and behavior using decentralized AI consensus.",
+  "keywords": [
+    "genlayer", "wallet-intelligence", "blockchain", "ai",
+    "consensus", "web3", "forensics", "risk-analysis", "defi"
+  ],
+  "homepage": "https://chainmind.lovable.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JimmyOgb/chainmind-wallet-intelligence"
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "npx serve frontend/",
+    "start": "npx serve frontend/",
+    "deploy:netlify": "netlify deploy --prod --dir frontend/",
+    "deploy:vercel": "vercel --prod"
+  }
+}
