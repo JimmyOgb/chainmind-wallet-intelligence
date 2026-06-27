@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chainmind-wallet-intelligence",
+  "compatibility_date": "2026-06-27",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": ".",
+    "exclude": [
+      "node_modules",
+      ".wrangler",
+      ".git",
+      "*.log",
+      ".env",
+      "package-lock.json",
+      "yarn.lock"
+    ]
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
